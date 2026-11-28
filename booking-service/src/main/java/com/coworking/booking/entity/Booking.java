@@ -1,5 +1,6 @@
 package com.coworking.booking.entity;
 
+import com.coworking.common.audit.AuditedEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -8,13 +9,18 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.AuditTable;
+import org.hibernate.envers.NotAudited;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
+@Audited
+@AuditTable("booking_aud")
 @Table(name = "booking")
-public class Booking {
+public class Booking extends AuditedEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -46,6 +52,7 @@ public class Booking {
     private BigDecimal totalPrice;
 
     @Column(name = "reminder_sent_at")
+    @NotAudited
     private LocalDateTime reminderSentAt;
 
     public Long getId() {

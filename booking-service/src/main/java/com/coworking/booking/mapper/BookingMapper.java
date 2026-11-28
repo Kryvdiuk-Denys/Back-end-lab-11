@@ -21,6 +21,10 @@ public interface BookingMapper {
     @Mapping(target = "workspaceName", ignore = true)
     @Mapping(target = "totalPrice", ignore = true)
     @Mapping(target = "reminderSentAt", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    @Mapping(target = "createdBy", ignore = true)
+    @Mapping(target = "updatedAt", ignore = true)
+    @Mapping(target = "updatedBy", ignore = true)
     Booking toEntity(BookingDto dto);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
@@ -29,5 +33,9 @@ public interface BookingMapper {
     @Mapping(target = "workspaceName", ignore = true)
     @Mapping(target = "totalPrice", ignore = true)
     @Mapping(target = "reminderSentAt", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    @Mapping(target = "createdBy", ignore = true)
+    @Mapping(target = "updatedAt", ignore = true)
+    @Mapping(target = "updatedBy", ignore = true)
     void updateEntityFromDto(BookingDto dto, @MappingTarget Booking booking);
 }

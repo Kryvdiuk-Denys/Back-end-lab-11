@@ -23,6 +23,11 @@ public class ApiExceptionHandler {
         return error(HttpStatus.BAD_REQUEST, exception.getMessage());
     }
 
+    @ExceptionHandler(DuplicateImportException.class)
+    public ResponseEntity<Map<String, Object>> conflict(DuplicateImportException exception) {
+        return error(HttpStatus.CONFLICT, exception.getMessage());
+    }
+
     private ResponseEntity<Map<String, Object>> error(HttpStatus status, String message) {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("status", status.value());

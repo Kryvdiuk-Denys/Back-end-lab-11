@@ -1,3 +1,5 @@
 databaseChangeLog:
   - include:
       file: db/changelog/001-workspace-schema.yaml
+  - include:
+      file: db/changelog/002-lab11-auditing.yaml

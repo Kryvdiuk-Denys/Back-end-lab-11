@@ -1,0 +1,123 @@
+databaseChangeLog:
+  - changeSet:
+      id: booking-007-auditing-columns
+      author: coworking
+      changes:
+        - addColumn:
+            tableName: booking
+            columns:
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_by
+                  type: VARCHAR(255)
+                  defaultValue: system
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_by
+                  type: VARCHAR(255)
+                  defaultValue: system
+                  constraints:
+                    nullable: false
+  - changeSet:
+      id: booking-007-envers-schema
+      author: coworking
+      changes:
+        - createTable:
+            tableName: revinfo
+            columns:
+              - column:
+                  name: rev
+                  type: INTEGER
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_revinfo
+                    nullable: false
+              - column:
+                  name: revtstmp
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: username
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+        - createTable:
+            tableName: booking_aud
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: rev
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_booking_aud_revinfo
+                    references: revinfo(rev)
+              - column:
+                  name: revtype
+                  type: SMALLINT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: workspace_id
+                  type: BIGINT
+              - column:
+                  name: workspace_name
+                  type: VARCHAR(120)
+              - column:
+                  name: customer_name
+                  type: VARCHAR(120)
+              - column:
+                  name: customer_email
+                  type: VARCHAR(160)
+              - column:
+                  name: starts_at
+                  type: TIMESTAMP
+              - column:
+                  name: ends_at
+                  type: TIMESTAMP
+              - column:
+                  name: status
+                  type: VARCHAR(20)
+              - column:
+                  name: total_price
+                  type: DECIMAL(10,2)
+              - column:
+                  name: created_at
+                  type: TIMESTAMP WITH TIME ZONE
+              - column:
+                  name: created_by
+                  type: VARCHAR(255)
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP WITH TIME ZONE
+              - column:
+                  name: updated_by
+                  type: VARCHAR(255)
+        - addPrimaryKey:
+            tableName: booking_aud
+            columnNames: id, rev
+            constraintName: pk_booking_aud
+        - createIndex:
+            tableName: booking_aud
+            indexName: ix_booking_aud_rev
+            columns:
+              - column:
+                  name: rev

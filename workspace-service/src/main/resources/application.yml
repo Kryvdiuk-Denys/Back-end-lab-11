@@ -1,6 +1,15 @@
 spring:
   application:
     name: workspace-service
+  batch:
+    jdbc:
+      initialize-schema: never
+    job:
+      enabled: false
+  servlet:
+    multipart:
+      max-file-size: ${WORKSPACE_IMPORT_MAX_FILE_SIZE:100MB}
+      max-request-size: ${WORKSPACE_IMPORT_MAX_FILE_SIZE:100MB}
   rabbitmq:
     host: ${RABBITMQ_HOST:localhost}
     port: ${RABBITMQ_PORT:5672}
@@ -41,6 +50,10 @@ security:
   internal-service-token: ${WORKSPACE_SERVICE_TOKEN:local-workspace-token}
 
 workspace:
+  import:
+    directory: ${WORKSPACE_IMPORT_DIRECTORY:./data/workspace-imports}
+    chunk-size: ${WORKSPACE_IMPORT_CHUNK_SIZE:100}
+    skip-limit: ${WORKSPACE_IMPORT_SKIP_LIMIT:20}
   grpc:
     server:
       enabled: ${WORKSPACE_GRPC_SERVER_ENABLED:false}

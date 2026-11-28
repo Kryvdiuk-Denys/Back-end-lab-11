@@ -11,3 +11,5 @@ databaseChangeLog:
       file: db/changelog/005-lab10-idempotency.yaml
   - include:
       file: db/changelog/006-lab10-shedlock.yaml
+  - include:
+      file: db/changelog/007-lab11-auditing.yaml

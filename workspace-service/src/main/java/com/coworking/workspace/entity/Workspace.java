@@ -1,17 +1,22 @@
 package com.coworking.workspace.entity;
 
+import com.coworking.common.audit.AuditedEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.AuditTable;
 
 import java.math.BigDecimal;
 
 @Entity
+@Audited
+@AuditTable("workspace_aud")
 @Table(name = "workspace")
-public class Workspace {
+public class Workspace extends AuditedEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

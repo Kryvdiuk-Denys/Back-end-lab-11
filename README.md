@@ -214,6 +214,34 @@ Use `access_token` as:
 Authorization: Bearer <token>
 ```
 
+## Auditing and chunked CSV import (Lab 11)
+
+`Booking`, `Workspace`, and the `WorkspaceImport` registry inherit `createdAt`, `createdBy`, `updatedAt`, and `updatedBy` from the shared audited base class. Spring Data reads the username from the current `SecurityContext`; when no authenticated username exists, it records `system`. Seed rows migrated before Lab 11 are backfilled as `system`. CSV-created or updated workspaces are audited as `csv-import`.
+
+Hibernate Envers writes revisions to `revinfo` and the corresponding `*_aud` table. The revision stores the username and timestamp. Admin-only history endpoints are `GET /api/admin/audit/bookings/{id}` on booking-service and `GET /api/admin/audit/workspace/{id}` or `/api/admin/audit/workspace-import/{id}` on workspace-service. `Booking.reminderSentAt` uses `@NotAudited`: it is an operational notification marker, so it does not add useful business history.
+
+The workspace-service CSV importer uses Spring Batch with configurable chunks (`WORKSPACE_IMPORT_CHUNK_SIZE`, default 100) and a configurable malformed-row skip limit (`WORKSPACE_IMPORT_SKIP_LIMIT`, default 20). CSV columns are `code,name,type,capacity,hourlyRate,active`. Rows are validated; existing workspaces are updated by code, identical rows are filtered, and malformed rows are logged with their line number and reason. Batch and Envers schemas are managed by Liquibase; Spring Batch schema auto-initialization stays disabled.
+
+Admin endpoints:
+
+- `POST /api/admin/workspaces/import` with multipart field `file` returns HTTP 202 and an execution ID. Add `?force=true` to intentionally rerun the same file.
+- `GET /api/admin/workspaces/import/{executionId}` returns status plus read, write, filter, and skip counters.
+- Re-uploading identical content without `force=true` returns HTTP 409. The importer stores the upload under a generated path and rejects filenames containing path components.
+
+For a compact screenshot demonstration, start the Compose stack with `docker compose up -d --build`, then run `.\demo-lab11.ps1` in PowerShell 5.1. Its final output shows the successful job counters, duplicate HTTP 409, and the `csv-import` revision author. The script does not add or run a test suite.
+
+### Lab 11 acceptance criteria mapping
+
+| AC | Implementation |
+|----|----------------|
+| AC22 | Spring Data auditing stores creator/updater and timestamps for Booking, Workspace, and WorkspaceImport; absent principals fall back to `system`. |
+| AC23 | Envers stores entity versions with revision timestamp and username; admin-only REST endpoints expose history. |
+| AC24 | `Booking.reminderSentAt` is excluded with `@NotAudited` because it is operational metadata. |
+| AC25 | Spring Batch reads CSV incrementally, validates and upserts by workspace code, filters unchanged rows, and skips malformed rows up to a configurable limit. |
+| AC26 | CSV import runs asynchronously and returns 202 plus an execution ID; the status endpoint reports read/write/filter/skip counters. |
+| AC27 | SHA-256 duplicate detection returns 409 unless `force=true`; uploaded names cannot control filesystem paths. |
+| AC28 | Liquibase creates the Envers and Spring Batch schemas; automatic Batch DDL initialization is disabled. |
+
 ## Acceptance Criteria Mapping
 
 | AC | Implementation |
